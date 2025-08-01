@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Login Step 2{% endblock %}
+{% block content %}
+<h2>Second Factor for {{ username }}</h2>
+<form method="post" id="second-form">
+  {% csrf_token %}
+  {{ form.rgb_pattern }}
+  {{ form.image_sequence }}
+  <div>
+    <h4>Re-enter Color Pattern (click same 3 colors):</h4>
+    <div id="color-palette">
+      <button type="button" class="color-btn" data-color="#ff0000" style="background:#ff0000;width:50px;height:50px;"></button>
+      <button type="button" class="color-btn" data-color="#00ff00" style="background:#00ff00;width:50px;height:50px;"></button>
+      <button type="button" class="color-btn" data-color="#0000ff" style="background:#0000ff;width:50px;height:50px;"></button>
+      <button type="button" class="color-btn" data-color="#ffff00" style="background:#ffff00;width:50px;height:50px;"></button>
+    </div>
+    <p>Selected: <span id="selected-colors"></span></p>
+  </div>
+  <div>
+    <h4>Re-enter Image Sequence:</h4>
+    <div id="image-sequence">
+      <img src="https://via.placeholder.com/80?text=1" class="seq-img" data-index="1" style="cursor:pointer;border:2px solid #ccc;margin:5px;">
+      <img src="https://via.placeholder.com/80?text=2" class="seq-img" data-index="2" style="cursor:pointer;border:2px solid #ccc;margin:5px;">
+      <img src="https://via.placeholder.com/80?text=3" class="seq-img" data-index="3" style="cursor:pointer;border:2px solid #ccc;margin:5px;">
+      <img src="https://via.placeholder.com/80?text=4" class="seq-img" data-index="4" style="cursor:pointer;border:2px solid #ccc;margin:5px;">
+    </div>
+    <p>Sequence: <span id="selected-seq"></span></p>
+  </div>
+  <button type="submit">Verify</button>
+</form>
+<script>
+let selectedColors = [];
+let selectedSeq = [];
+for (const btn of document.querySelectorAll('.color-btn')) {
+  btn.addEventListener('click', () => {
+    if (selectedColors.length >= 3) return;
+    const color = btn.dataset.color;
+    selectedColors.push(color);
+    document.getElementById('selected-colors').textContent = selectedColors.join(',');
+    if (selectedColors.length === 3) {
+      document.getElementById('id_rgb_pattern').value = selectedColors.join(',');
+    }
+  });
+}
+for (const img of document.querySelectorAll('.seq-img')) {
+  img.addEventListener('click', () => {
+    if (selectedSeq.length >= 3) return;
+    const idx = img.dataset.index;
+    if (selectedSeq.includes(idx)) return;
+    selectedSeq.push(idx);
+    document.getElementById('selected-seq').textContent = selectedSeq.join(',');
+    if (selectedSeq.length === 3) {
+      document.getElementById('id_image_sequence').value = selectedSeq.join(',');
+    }
+  });
+}
+</script>
+{% endblock %}
